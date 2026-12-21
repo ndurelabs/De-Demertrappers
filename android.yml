@@ -1,0 +1,37 @@
+name: Android APK bouwen
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Broncode ophalen
+        uses: actions/checkout@v4
+      - name: Node installeren
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Dependencies installeren
+        run: npm install
+      - name: Webapp bouwen
+        run: npm run build
+      - name: Android-project aanmaken
+        run: npx cap add android
+      - name: Android-bestanden synchroniseren
+        run: npx cap sync android
+      - name: Java installeren
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Debug APK bouwen
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - name: APK uploaden
+        uses: actions/upload-artifact@v4
+        with:
+          name: de-demertrappers-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
